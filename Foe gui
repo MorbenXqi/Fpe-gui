@@ -1,0 +1,64 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- إنشاء الـ ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "RagdollAllGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = PlayerGui
+
+-- الإطار القابل للسحب
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 200, 0, 60)
+Frame.Position = UDim2.new(0.5, -100, 0.5, -30)
+Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = ScreenGui
+Instance.new("UICorner", Frame)
+
+-- زر Ragdoll All
+local Button = Instance.new("TextButton")
+Button.Size = UDim2.new(1, -20, 1, -20)
+Button.Position = UDim2.new(0, 10, 0, 10)
+Button.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+Button.TextColor3 = Color3.new(1, 1, 1)
+Button.Text = "Ragdoll All"
+Button.Font = Enum.Font.GothamBold
+Button.TextScaled = true
+Button.Parent = Frame
+Instance.new("UICorner", Button)
+
+-- الحالة
+local isLooping = false
+local loopThread = nil
+
+Button.MouseButton1Click:Connect(function()
+	isLooping = not isLooping
+	if isLooping then
+		Button.Text = "STOP"
+		Button.BackgroundColor3 = Color3.fromRGB(50, 200, 80)
+
+		loopThread = coroutine.create(function()
+			while isLooping do
+				for _, player in ipairs(Players:GetPlayers()) do
+					if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Character_Settings") then
+						local args = {
+							"Death",
+							player.Character,
+							player.Character.Character_Settings
+						}
+						ReplicatedStorage:WaitForChild("Events"):WaitForChild("Core_Replication"):FireServer(unpack(args))
+					end
+				end
+				wait(1) -- كل ثانية
+			end
+		end)
+		coroutine.resume(loopThread)
+	else
+		Button.Text = "Ragdoll All"
+		Button.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+	end
+end)
